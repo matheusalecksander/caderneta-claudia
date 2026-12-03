@@ -4,6 +4,9 @@
 // - páginas: NetworkFirst; sem esta regra o app instalado não abre sem internet
 const withPWA = require("next-pwa")({
   dest: "public",
+  register: false, // no App Router quem registra é components/registrar-sw.tsx
+  // o build lista este arquivo para guardar, mas o servidor não o entrega (404) e a instalação do worker falha
+  buildExcludes: [/app-build-manifest\.json$/],
   disable: process.env.NODE_ENV === "development", // sem worker no npm run dev
   runtimeCaching: [
     { urlPattern: /^https:\/\/.*\/api\/.*$/, handler: "NetworkOnly" },
