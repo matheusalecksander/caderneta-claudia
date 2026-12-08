@@ -1,0 +1,56 @@
+name: APK
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - run: npm ci
+
+      - name: Sincroniza o Capacitor com o projeto Android
+        run: npx cap sync android
+
+      # Todo APK precisa da mesma chave, senão o celular recusa a atualização.
+      - name: Usa a chave de assinatura guardada no repositório
+        if: hashFiles('android/debug.keystore') != ''
+        run: |
+          mkdir -p ~/.android
+          cp android/debug.keystore ~/.android/debug.keystore
+
+      - name: Gera o APK de debug
+        working-directory: android
+        run: ./gradlew assembleDebug
+
+      - uses: actions/upload-artifact@v7
+        with:
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          archive: false
+          if-no-files-found: error
+
+      # Só na primeira vez: a chave que o Gradle criou, para guardar no repositório.
+      - name: Publica a chave criada pelo Gradle
+        if: hashFiles('android/debug.keystore') == ''
+        uses: actions/upload-artifact@v7
+        with:
+          path: ~/.android/debug.keystore
+          archive: false
+          include-hidden-files: true
+          if-no-files-found: error
