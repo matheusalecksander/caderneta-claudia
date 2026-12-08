@@ -1,5 +1,5 @@
 # Gera o APK de debug no GitHub, sem Android Studio.
-# A cada push, abra a aba Actions, entre na execução e baixe o "app-debug" em Artifacts.
+# A cada push, abra a aba Actions, entre na execução e baixe o "app-debug.apk" em Artifacts.
 name: APK
 
 on:
@@ -33,7 +33,8 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug
 
+      # archive: false entrega o .apk solto, sem .zip para descompactar.
       - uses: actions/upload-artifact@v7
         with:
-          name: app-debug
           path: android/app/build/outputs/apk/debug/app-debug.apk
+          archive: false
