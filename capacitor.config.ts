@@ -6,7 +6,7 @@ const config: CapacitorConfig = {
   webDir: 'public',
   server: {
     // O app abre o painel publicado na Vercel; as telas não são empacotadas no APK.
-    url: 'https://caderneta-claudia-smol-ob5lqxkcy-matheus-alecksanders-projects.vercel.app/dashboard',
+    url: 'https://caderneta-claudia-smol-ee7lmagrq-matheus-alecksanders-projects.vercel.app/dashboard',
   },
 };
 
